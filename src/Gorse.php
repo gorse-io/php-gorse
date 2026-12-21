@@ -45,6 +45,16 @@ final class Gorse
     /**
      * @throws GuzzleException
      */
+    function updateUser(string $user_id, User $user, bool $mergeLabels = false): RowAffected
+    {
+        return RowAffected::fromJSON($this->request('PATCH', '/api/user/' . rawurlencode($user_id), $user, [
+            'mergeLabels' => $mergeLabels ? 'true' : 'false',
+        ]));
+    }
+
+    /**
+     * @throws GuzzleException
+     */
     function deleteUser(string $user_id): RowAffected
     {
         return RowAffected::fromJSON($this->request('DELETE', '/api/user/' . urlencode($user_id), null));
@@ -91,9 +101,11 @@ final class Gorse
     /**
      * @throws GuzzleException
      */
-    function updateItem(string $item_id, Item $item): RowAffected
+    function updateItem(string $item_id, Item $item, bool $mergeLabels = false): RowAffected
     {
-        return RowAffected::fromJSON($this->request('PATCH', '/api/item/' . urlencode($item_id), $item));
+        return RowAffected::fromJSON($this->request('PATCH', '/api/item/' . rawurlencode($item_id), $item, [
+            'mergeLabels' => $mergeLabels ? 'true' : 'false',
+        ]));
     }
 
     /**

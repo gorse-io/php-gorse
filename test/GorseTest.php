@@ -27,6 +27,15 @@ final class GorseTest extends TestCase
         $returnUser = $client->getUser("1000");
         $this->assertEquals($user, $returnUser);
 
+        $user->labels = ["profile" => ["keep" => "yes", "obsolete" => "old"]];
+        $rowsAffected = $client->updateUser("1000", $user);
+        $this->assertEquals(1, $rowsAffected->rowAffected);
+        $this->assertEquals(["profile" => (object) ["keep" => "yes", "obsolete" => "old"]], $client->getUser("1000")->labels);
+
+        $user->labels = ["profile" => ["obsolete" => null, "new" => "value"]];
+        $client->updateUser("1000", $user, true);
+        $this->assertEquals(["profile" => (object) ["keep" => "yes", "new" => "value"]], $client->getUser("1000")->labels);
+
         $rowsAffected = $client->deleteUser("1000");
         $this->assertEquals(1, $rowsAffected->rowAffected);
         try {
@@ -53,6 +62,15 @@ final class GorseTest extends TestCase
         $this->assertEquals(1, $rowsAffected->rowAffected);
         $returnItem = $client->getItem("2000");
         $this->assertEquals($item, $returnItem);
+
+        $item->labels = ["profile" => ["keep" => "yes", "obsolete" => "old"]];
+        $rowsAffected = $client->updateItem("2000", $item);
+        $this->assertEquals(1, $rowsAffected->rowAffected);
+        $this->assertEquals(["profile" => (object) ["keep" => "yes", "obsolete" => "old"]], $client->getItem("2000")->labels);
+
+        $item->labels = ["profile" => ["obsolete" => null, "new" => "value"]];
+        $client->updateItem("2000", $item, true);
+        $this->assertEquals(["profile" => (object) ["keep" => "yes", "new" => "value"]], $client->getItem("2000")->labels);
 
         $rowsAffected = $client->deleteItem("2000");
         $this->assertEquals(1, $rowsAffected->rowAffected);
