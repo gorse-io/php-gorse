@@ -47,8 +47,8 @@ Insert feedback:
 
 ```php
 $feedback = [
-    new Feedback("read", "100", "2000", 1.0, "2022-11-20T13:55:27Z"),
-    new Feedback("read", "100", "2001", 1.0, "2022-11-20T13:55:27Z"),
+    new Feedback("read", "100", "2000", "2022-11-20T13:55:27Z", 1.0, ["device" => "smartphone"]),
+    new Feedback("read", "100", "2001", "2022-11-20T13:55:27Z", 1.0),
 ];
 $rowsAffected = $client->insertFeedback($feedback);
 ```
