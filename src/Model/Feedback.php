@@ -11,14 +11,16 @@ class Feedback implements JsonSerializable
     public string $item_id;
     public float $value;
     public string $timestamp;
+    public ?array $labels;
 
-    public function __construct(string $feedback_type, string $user_id, string $item_id, string $timestamp, float $value = 1.0)
+    public function __construct(string $feedback_type, string $user_id, string $item_id, string $timestamp, float $value = 1.0, ?array $labels = null)
     {
         $this->feedback_type = $feedback_type;
         $this->user_id = $user_id;
         $this->item_id = $item_id;
         $this->value = $value;
         $this->timestamp = $timestamp;
+        $this->labels = $labels;
     }
 
     public function jsonSerialize(): array
@@ -29,6 +31,7 @@ class Feedback implements JsonSerializable
             'ItemId' => $this->item_id,
             'Value' => $this->value,
             'Timestamp' => $this->timestamp,
+            'Labels' => $this->labels,
         ];
     }
 }

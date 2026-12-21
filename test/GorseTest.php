@@ -73,7 +73,7 @@ final class GorseTest extends TestCase
 
         $feedback = array(
             new Feedback("watch", "2000", "1", gmdate("Y-m-d\TH:i:s\Z"), 1.0),
-            new Feedback("watch", "2000", "1060", gmdate("Y-m-d\TH:i:s\Z"), 2.0),
+            new Feedback("watch", "2000", "1060", gmdate("Y-m-d\TH:i:s\Z"), 2.0, ["device" => "smartphone"]),
             new Feedback("watch", "2000", "11", gmdate("Y-m-d\TH:i:s\Z"), 3.0),
         );
         foreach ($feedback as $fb) {
@@ -81,6 +81,10 @@ final class GorseTest extends TestCase
         }
         $rowsAffected = $client->insertFeedback($feedback);
         $this->assertEquals(3, $rowsAffected->rowAffected);
+
+        $stored = $client->getFeedback("2000", "1060");
+        $this->assertCount(1, $stored);
+        $this->assertSame("smartphone", $stored[0]->Labels->device);
     }
 
     /**
