@@ -43,6 +43,7 @@ final class GorseTest extends TestCase
             $this->fail();
         } catch (ClientException $exception) {
             $this->assertEquals(404, $exception->getCode());
+            $this->assertNotEmpty($exception->getResponse()->getHeaderLine('X-Request-ID'));
         }
     }
 
@@ -79,6 +80,7 @@ final class GorseTest extends TestCase
             $this->fail();
         } catch (ClientException $exception) {
             $this->assertEquals(404, $exception->getCode());
+            $this->assertNotEmpty($exception->getResponse()->getHeaderLine('X-Request-ID'));
         }
     }
 
