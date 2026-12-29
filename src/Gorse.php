@@ -23,11 +23,11 @@ final class Gorse
     {
         $this->endpoint = $endpoint;
         $this->apiKey = $apiKey;
-        $this->client = new Client(['base_uri' => $this->endpoint]);
+        $this->client = new Client(['base_uri' => $this->endpoint, RequestOptions::HTTP_ERRORS => false]);
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function insertUser(User $user): RowAffected
     {
@@ -35,7 +35,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getUser(string $user_id): User
     {
@@ -43,7 +43,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function updateUser(string $user_id, User $user, bool $mergeLabels = false): RowAffected
     {
@@ -53,7 +53,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function deleteUser(string $user_id): RowAffected
     {
@@ -61,7 +61,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function insertItem(Item $item): RowAffected
     {
@@ -69,7 +69,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getItem(string $item_id): Item
     {
@@ -78,7 +78,7 @@ final class Gorse
 
     /**
      * @return Item[]
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function searchItems(string $query, int $n = 10): array
     {
@@ -91,7 +91,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function deleteItem(string $item_id): RowAffected
     {
@@ -99,7 +99,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function updateItem(string $item_id, Item $item, bool $mergeLabels = false): RowAffected
     {
@@ -109,7 +109,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function insertFeedback(array $feedback): RowAffected
     {
@@ -117,7 +117,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function listFeedback(string $feedback_type, string $user_id, string $item_id): array
     {
@@ -125,7 +125,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getFeedback(string $user_id, string $item_id): array
     {
@@ -133,7 +133,7 @@ final class Gorse
     }
     
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getFeedbackByType(string $feedback_type): array
     {
@@ -141,7 +141,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function deleteFeedback(string $feedback_type, string $user_id, string $item_id): RowAffected
     {
@@ -151,7 +151,7 @@ final class Gorse
     /**
      * Get recommendation with scores for a user.
      * Uses X-API-Version: 2 header to return scores.
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getRecommend(string $user_id, ?string $write_back_type = null, ?string $write_back_delay = null, int $n = 10, int $offset = 0, array $categories = []): array
     {
@@ -169,7 +169,7 @@ final class Gorse
     }
     
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getSessionRecommend(array $feedback, int $n = 10): array
     {
@@ -182,7 +182,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getNeighbors(string $item_id, int $n = 10, int $offset = 0): array
     {
@@ -190,7 +190,7 @@ final class Gorse
     }
     
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getItemNeighbors(string $name, string $item_id, int $n = 10, int $offset = 0): array
     {
@@ -203,7 +203,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getUserNeighbors(string $name, string $user_id, int $n = 10, int $offset = 0): array
     {
@@ -216,7 +216,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getNonPersonalized(string $name, ?string $user_id = null,  int $n = 10, int $offset = 0): array
     {
@@ -232,7 +232,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     function getLatest(?string $user_id = null, int $n = 10, int $offset = 0): array
     {
@@ -248,7 +248,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     private function request(string $method, string $uri, $body, array $query = [])
     {
@@ -256,7 +256,7 @@ final class Gorse
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     private function requestWithHeaders(string $method, string $uri, $body, array $query = [], array $headers = [])
     {
@@ -267,7 +267,18 @@ final class Gorse
         if (!empty($query)) {
             $options[RequestOptions::QUERY] = $query;
         }
-        $response = $this->client->request($method, $uri, $options);
+        try {
+            $response = $this->client->request($method, $uri, $options);
+        } catch (GuzzleException $exception) {
+            throw new GorseException(0, $exception->getMessage(), '', $exception);
+        }
+        if ($response->getStatusCode() >= 400) {
+            throw new GorseException(
+                $response->getStatusCode(),
+                (string) $response->getBody(),
+                $response->getHeaderLine('X-Request-ID')
+            );
+        }
         return json_decode($response->getBody());
     }
 }

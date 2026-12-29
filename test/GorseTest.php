@@ -5,8 +5,7 @@ use Gorse\Model\Feedback;
 use Gorse\Model\Item;
 use Gorse\Model\User;
 use Gorse\Model\Score;
-use GuzzleHttp\Exception\ClientException;
-use GuzzleHttp\Exception\GuzzleException;
+use Gorse\GorseException;
 use PHPUnit\Framework\TestCase;
 
 final class GorseTest extends TestCase
@@ -15,7 +14,7 @@ final class GorseTest extends TestCase
     const API_KEY = "zhenghaoz";
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     public function testUsers(): void
     {
@@ -41,14 +40,15 @@ final class GorseTest extends TestCase
         try {
             $client->getUser("1000");
             $this->fail();
-        } catch (ClientException $exception) {
+        } catch (GorseException $exception) {
             $this->assertEquals(404, $exception->getCode());
-            $this->assertNotEmpty($exception->getResponse()->getHeaderLine('X-Request-ID'));
+            $this->assertSame('user 1000 not found', $exception->getMessage());
+            $this->assertNotEmpty($exception->getRequestId());
         }
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     public function testItems()
     {
@@ -78,14 +78,15 @@ final class GorseTest extends TestCase
         try {
             $client->getItem("2000");
             $this->fail();
-        } catch (ClientException $exception) {
+        } catch (GorseException $exception) {
             $this->assertEquals(404, $exception->getCode());
-            $this->assertNotEmpty($exception->getResponse()->getHeaderLine('X-Request-ID'));
+            $this->assertSame('item 2000 not found', $exception->getMessage());
+            $this->assertNotEmpty($exception->getRequestId());
         }
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     public function testFeedback()
     {
@@ -108,7 +109,7 @@ final class GorseTest extends TestCase
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     public function testRecommend()
     {
@@ -124,7 +125,7 @@ final class GorseTest extends TestCase
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     public function testRecommendMultipleCategories()
     {
@@ -140,7 +141,7 @@ final class GorseTest extends TestCase
     }
 
     /**
-     * @throws GuzzleException
+     * @throws GorseException
      */
     public function testLatest()
     {
